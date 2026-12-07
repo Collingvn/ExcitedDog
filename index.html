@@ -8,19 +8,94 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: #3f8a3a; font-family: "Trebuchet MS", "Segoe UI", sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
   #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top, 0px)) 22px 14px; font-size: 28px; font-weight: 800; color: #fffbe8; text-shadow: 0 2px 0 rgba(60, 40, 0, .5); pointer-events: none; }
-  #msg { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(35, 60, 30, .6); color: #fffbe8; text-align: center; padding: 20px; }
+  #msg { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: radial-gradient(ellipse at center, #16352bec 0%, #102b2199 58%, #102b2155 100%); color: #fffbe8; text-align: center; padding: 20px; }
   #msg.hidden { display: none; }
   #msg h1 { margin: 0; font-size: clamp(34px, 7vw, 64px); }
   #msg p { margin: 0; font-size: clamp(16px, 2.6vw, 22px); max-width: 520px; }
   #go { margin-top: 12px; font: inherit; font-size: 24px; font-weight: 800; padding: 12px 34px; border: 0; border-radius: 40px; background: #f5b800; color: #4a2c00; cursor: pointer; }
+  #hud { gap: 8px; font-size: clamp(14px, 3vw, 23px); }
+  #hud span { background: #18361ff0; padding: 8px 12px; border-radius: 12px; }
+  #status { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #18361ff0; color: #fffbe8; padding: 8px 14px; border-radius: 12px; white-space: nowrap; pointer-events: none; }
+  #powers { position: fixed; top: calc(66px + env(safe-area-inset-top, 0px)); left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding-inline: 8px; pointer-events: none; }
+  #powers span { background: #18361f; padding: 6px 10px; border-radius: 12px; font-weight: bold; }
+  #ghost { color: #aaf4ff; }
+  #double { color: #ffaeea; }
+  #magnet { color: #dbbdff; }
+  #msg { box-sizing: border-box; overflow: auto; touch-action: pan-y; }
+  #customizer { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 16px; align-items: center; width: min(100%, 390px); padding: 10px; box-sizing: border-box; background: #18361f; border-radius: 12px; text-align: left; }
+  #dog-preview { grid-row: span 2; width: 140px; height: 104px; border-radius: 8px; overflow: hidden; background: #294a32; }
+  #customizer label { display: grid; gap: 4px; font-size: 14px; font-weight: bold; }
+  #customizer select { width: 100%; font: inherit; color: #18361f; background: #fffbe8; padding: 6px; border-radius: 6px; }
+  @media (max-height: 500px) { #msg { justify-content: safe center; gap: 5px; padding: 10px; } #go { margin-top: 3px; } }
+  #msg h1 { color: #ffdb76; font-weight: 900; letter-spacing: -0.055em; text-shadow: 0 4px #684722, 0 8px 22px #091c16; }
+  #msg p { max-width: 440px; line-height: 1.35; text-shadow: 0 2px 5px #0b2619; }
+  #msg #power-help { font-size: clamp(13px, 2vw, 16px); }
+  #hud span, #customizer { border: 1px solid #d8f2b74d; box-shadow: 0 4px 12px #102e244d; background: #153b2af5; }
+  #hud #score { color: #ffdd78; }
+  #go { background: linear-gradient(#ffe28a, #ffbe43); box-shadow: 0 4px 0 #956528, 0 8px 18px #0d241a80; }
   #go:active { transform: scale(.96); }
+  #msg {
+    background: radial-gradient(ellipse at center, #12382eea 0%, #112e26b8 44%, #142d2638 100%);
+    backdrop-filter: blur(4px);
+  }
+  #msg h1 { font-size: clamp(42px, 9vw, 92px); line-height: 1; color: #ffe695; }
+  #msg p { color: #fff4d8; }
+  #msg #power-help { color: #c5edcd; margin-bottom: 6px; }
+  #customizer {
+    padding: 12px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #285648, #163b30);
+    box-shadow: 0 12px 24px #0b2c2470;
+  }
+  #dog-preview { border-radius: 12px; outline: 1px solid #cadf9e50; }
+  #customizer select { border: 1px solid #d2c498; border-radius: 9px; }
+  #hud span {
+    color: #fff6dd;
+    background: linear-gradient(#285343f5, #163629f5);
+    padding: 8px clamp(7px, 2vw, 16px);
+    font-variant-numeric: tabular-nums;
+  }
+  #go { border: 1px solid #fff0aa; }
+  #go:hover { background: linear-gradient(#fff0b5, #ffcb56); }
+  #go:focus-visible, #customizer select:focus-visible { outline: 3px solid #b3f3df; outline-offset: 4px; }
+  @media (max-height: 500px) { #msg h1 { font-size: clamp(32px, 6vw, 54px); } }
+  @media (max-width: 350px) {
+    #msg { padding-inline: 10px; }
+    #customizer { grid-template-columns: 140px minmax(0, 1fr); gap: 8px; }
+  }
 </style>
 </head>
 <body>
-<div id="hud"><span id="score">Bones: 0</span><span id="time">Time: 60</span></div>
+<div id="hud"><span id="score">Points: 0</span><span id="best">Best: 0</span><span id="time">Time: 2:00</span></div>
+<div id="powers"><span id="ghost" hidden></span><span id="double" hidden></span><span id="magnet" hidden></span></div>
+<div id="status" role="status" hidden></div>
 <div id="msg">
   <h1 id="title">Excited Dog</h1>
-  <p id="sub">Collect golden bones. Don't get too close to the sleeping cat. Move with the mouse, arrow keys, or a tap.</p>
+  <p id="sub">Collect golden bones. Stay outside the ring to keep the cat asleep. If it wakes, keep moving until it gives up. Move with the mouse, arrow keys, or a tap.</p>
+  <p id="power-help">Blue bone: invisibility · Pink bone: double points · Purple bone: magnet</p>
+  <div id="customizer" role="group" aria-label="Customize your dog">
+    <div id="dog-preview" aria-hidden="true"></div>
+    <label>Coat
+      <select id="coat">
+        <option value="golden">Golden</option>
+        <option value="chocolate">Chocolate</option>
+        <option value="cream">Cream</option>
+        <option value="charcoal">Charcoal</option>
+        <option value="silver">Silver</option>
+      </select>
+    </label>
+    <label>Cape
+      <select id="cape">
+        <option value="none">No cape</option>
+        <option value="red">Red</option>
+        <option value="blue">Blue</option>
+        <option value="purple">Purple</option>
+        <option value="teal">Teal</option>
+        <option value="pink">Pink</option>
+        <option value="gold">Gold</option>
+      </select>
+    </label>
+  </div>
   <button id="go">Play</button>
 </div>
 
@@ -28,7 +103,7 @@
 <script>
 (function () {
   const FW = 20, FH = 12, HX = FW / 2 - 0.6, HZ = FH / 2 - 0.6;
-  const WAKE = 2.2, PICK = 0.65, ROUND = 60, SPEED = 7, BONES = 4;
+  const WAKE = 2.2, PICK = 0.65, ROUND = 120, SPEED = 7, BONES = 4;
   const CAT_POS = new THREE.Vector3(4, 0, -0.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -36,33 +111,174 @@
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x3f8a3a);
+  scene.background = new THREE.Color(0x416c54);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
   camera.position.set(0, 20, 12);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-  const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+  scene.add(new THREE.HemisphereLight(0xfff6d6, 0x728a61, 0.92));
+  const sun = new THREE.DirectionalLight(0xffe7bc, 0.85);
   sun.position.set(-6, 12, 8);
   scene.add(sun);
 
   function fit() {
     const w = innerWidth, h = innerHeight, aspect = w / h;
-    const halfH = Math.max(7.2, 11 / aspect), halfW = halfH * aspect;
+    const halfH = Math.max(7.2, 12.6 / aspect), halfW = halfH * aspect;
     camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   }
   addEventListener('resize', fit); fit();
 
-  const field = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), new THREE.MeshLambertMaterial({ color: 0x7ccf5a }));
-  field.rotation.x = -Math.PI / 2;
-  scene.add(field);
+  const mat = (color, options) => new THREE.MeshLambertMaterial({ color, ...options });
+  function ball(r, c, x, y, z, sx = 1, sy = 1, sz = 1) {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(c));
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    return mesh;
+  }
 
-  const mat = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c }, o));
-  function ball(r, c, x, y, z, sx, sy, sz) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), mat(c));
-    m.position.set(x, y, z); m.scale.set(sx || 1, sy || 1, sz || 1); return m;
+  // Use independent, seeded randomness for scenery so it never affects pickups.
+  let scenerySeed = 43;
+  function sceneryRandom() {
+    scenerySeed = (Math.imul(1664525, scenerySeed) + 1013904223) >>> 0;
+    return scenerySeed / 4294967296;
+  }
+
+  function ground(width, depth, y, material) {
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = y;
+    scene.add(mesh);
+    return mesh;
+  }
+
+  const grass = document.createElement('canvas');
+  grass.width = 1024;
+  grass.height = 512;
+  const lawn = grass.getContext('2d');
+  const grassTone = lawn.createLinearGradient(0, 0, 1024, 512);
+  grassTone.addColorStop(0, '#a8ce78');
+  grassTone.addColorStop(1, '#6aa46a');
+  lawn.fillStyle = grassTone;
+  lawn.fillRect(0, 0, 1024, 512);
+  for (let strip = 0; strip < 10; strip += 2) {
+    lawn.fillStyle = '#e0ee9c17';
+    lawn.fillRect(strip * 102.4, 0, 102.4, 512);
+  }
+  for (let blade = 0; blade < 7600; blade++) {
+    const x = sceneryRandom() * 1024;
+    const y = sceneryRandom() * 512;
+    lawn.strokeStyle = blade % 2 ? '#e2f6a839' : '#355d3555';
+    lawn.beginPath();
+    lawn.moveTo(x, y);
+    lawn.lineTo(x + 2, y - 2 - sceneryRandom() * 4);
+    lawn.stroke();
+  }
+  // Soft patches of sun and clover are baked into the lawn texture.
+  for (let i = 0; i < 28; i++) {
+    const x = sceneryRandom() * grass.width;
+    const y = sceneryRandom() * grass.height;
+    const radius = 30 + sceneryRandom() * 90;
+    const patch = lawn.createRadialGradient(x, y, 0, x, y, radius);
+    patch.addColorStop(0, i % 2 ? '#f1ec8d36' : '#2c674137');
+    patch.addColorStop(1, 'transparent');
+    lawn.fillStyle = patch;
+    lawn.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  for (let i = 0; i < 330; i++) {
+    const x = sceneryRandom() * grass.width;
+    const y = sceneryRandom() * grass.height;
+    lawn.fillStyle = i % 3 ? '#3e805845' : '#ecf39f70';
+    for (const [dx, dy] of [[-2, 0], [2, 0], [0, -3]]) {
+      lawn.beginPath();
+      lawn.ellipse(x + dx, y + dy, 2.2, 1.8, 0, 0, Math.PI * 2);
+      lawn.fill();
+    }
+  }
+  const grassTexture = new THREE.CanvasTexture(grass);
+  grassTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  ground(80, 45, -0.10, mat(0x507c58));
+  ground(FW + 2.5, FH + 2.5, -0.05, mat(0xe1be90));
+  ground(FW + 0.15, FH + 0.15, -0.01, mat(0xbed48e));
+  ground(FW, FH, 0, mat(0xffffff, { map: grassTexture }));
+
+  const timber = mat(0xf0d5a0);
+  const railWood = mat(0xc19b65);
+  function box(width, height, depth, x, y, z, material) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+    mesh.position.set(x, y, z);
+    scene.add(mesh);
+  }
+  for (let x = -10.6; x <= 10.7; x += 1.06) box(0.16, 0.92, 0.18, x, 0.46, -6.78, timber);
+  for (const y of [0.28, 0.62]) box(21.4, 0.13, 0.14, 0, y, -6.82, railWood);
+
+  const postCap = mat(0xffe5ad);
+  for (let x = -10.6; x <= 10.7; x += 1.06) box(0.24, 0.1, 0.24, x, 0.94, -6.78, postCap);
+
+  const stone = new THREE.DodecahedronGeometry(1);
+  const stoneMaterials = [mat(0xb1afa1), mat(0xcec6af), mat(0x959e90)];
+  for (let i = 0; i < 64; i++) {
+    const pebble = new THREE.Mesh(stone, stoneMaterials[i % stoneMaterials.length]);
+    const x = i < 36 ? -10.45 + i * 0.6 : (i % 2 ? -10.75 : 10.75);
+    const z = i < 36 ? 6.67 : -6.1 + Math.floor((i - 36) / 2) * 0.93;
+    pebble.position.set(x, 0.005, z);
+    pebble.scale.set(0.17 + sceneryRandom() * 0.12, 0.06, 0.13 + sceneryRandom() * 0.09);
+    pebble.rotation.y = sceneryRandom() * Math.PI;
+    scene.add(pebble);
+  }
+
+  const treeTrunk = mat(0x775137);
+  const leafMaterials = [mat(0x557e47), mat(0x72a253), mat(0x93b962)];
+  const leafShape = new THREE.IcosahedronGeometry(1, 1);
+  for (const [x, z, size] of [[-12.1, -5.1, 1.35], [-9.4, -8.4, 1.15], [-4.4, -9.5, 1.2], [3.5, -9.2, 1.16], [8.5, -8.6, 1.22], [12.1, -4.1, 1.42], [-13, 3, 1], [13, 3, 1]]) {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * size, 0.24 * size, 2.1 * size, 7), treeTrunk);
+    trunk.position.set(x, size, z);
+    scene.add(trunk);
+    for (const [index, offset] of [-0.58, 0, 0.58].entries()) {
+      const leaves = new THREE.Mesh(leafShape, leafMaterials[index]);
+      leaves.position.set(x + offset * size, (2.1 + (index === 1 ? 0.56 : 0)) * size, z);
+      leaves.scale.set(size, 0.95 * size, size);
+      scene.add(leaves);
+    }
+  }
+
+  const petals = [mat(0xffda79), mat(0xfff2cf), mat(0xeaa8a2)];
+  const flowerShape = new THREE.IcosahedronGeometry(0.09);
+  for (let i = 0; i < 85; i++) {
+    const flower = new THREE.Mesh(flowerShape, petals[i % petals.length]);
+    const edge = i % 3;
+    const x = edge === 0 ? (sceneryRandom() * 2 - 1) * 9.7 : (edge === 1 ? -1 : 1) * (10.08 + sceneryRandom() * 0.28);
+    const z = edge === 0 ? 6.08 + sceneryRandom() * 0.35 : (sceneryRandom() * 2 - 1) * 6;
+    flower.position.set(x, 0.025, z);
+    flower.scale.set(1, 0.48, 1);
+    scene.add(flower);
+  }
+
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = shadowCanvas.height = 64;
+  const shadowContext = shadowCanvas.getContext('2d');
+  const shadow = shadowContext.createRadialGradient(32, 32, 3, 32, 32, 32);
+  shadow.addColorStop(0, '#192b25aa');
+  shadow.addColorStop(1, '#192b2500');
+  shadowContext.fillStyle = shadow;
+  shadowContext.fillRect(0, 0, 64, 64);
+  const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+  function contactShadow(width, depth) {
+    return ground(width, depth, 0.012, new THREE.MeshBasicMaterial({
+      map: shadowTexture, transparent: true, depthWrite: false
+    }));
+  }
+
+  for (const [x, z, size] of [[-10.9, -5.4, 0.72], [11.4, -4.6, 0.8], [-11.6, 3.9, 0.85], [11.7, 3.7, 1], [-6.7, 7.6, 0.8], [7.3, 7.8, 0.9]]) {
+    const shade = contactShadow(size * 3.1, size * 2.2);
+    shade.position.set(x, 0.012, z);
+    for (let i = 0; i < 5; i++) {
+      const shrub = new THREE.Mesh(leafShape, leafMaterials[i % 3]);
+      shrub.position.set(x + (i - 2) * size * 0.35, size * (i % 2 ? 0.52 : 0.32), z);
+      shrub.scale.set(size * 0.55, size * 0.6, size * 0.57);
+      scene.add(shrub);
+    }
   }
 
   // ---- Dog ----
@@ -83,12 +299,71 @@
       leg.position.set(s * 0.22, 0.2, z); dogBody.add(leg);
     });
   });
+  dogBody.add(ball(0.24, 0xf3d9a8, 0, 0.54, 0.46, 0.9, 1.25, 0.6));
+  dogBody.add(ball(0.075, 0xfa8291, 0, 0.739, 1.078, 0.85, 0.38, 1.1));
+  for (const side of [-1, 1]) {
+    dogBody.add(ball(0.096, 0xf3d9a8, side * 0.22, 0.1, 0.43, 0.95, 0.63, 1.23));
+    dogBody.add(ball(0.096, 0xf3d9a8, side * 0.22, 0.1, -0.38, 0.95, 0.63, 1.23));
+    dogBody.add(ball(0.018, 0xfff7e7, side * 0.122, 1.003, 0.987));
+  }
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.034, 8, 28), mat(0x176e68));
+  collar.position.set(0, 0.723, 0.57);
+  collar.rotation.x = Math.PI / 2.8;
+  dogBody.add(collar, ball(0.068, 0xffd36a, 0, 0.704, 0.82, 1, 1.1, 0.38));
   const tail = new THREE.Group();
   tail.position.set(0, 0.7, -0.7);
   const tailMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.5, 8), mat(0xc07f2c));
   tailMesh.position.y = 0.25; tail.add(tailMesh); tail.rotation.x = -0.6;
   dogBody.add(tail);
   scene.add(dog);
+  const dogShadow = contactShadow(2.1, 2.65);
+
+  const coatColors = {
+    golden: [0xd9923a, 0x7a4a1c, 0xc07f2c, 0xf3d9a8],
+    chocolate: [0x80502e, 0x482916, 0x643c24, 0xd2a477],
+    cream: [0xf5e5c5, 0xc2a376, 0xdec398, 0xfff2dc],
+    charcoal: [0x454751, 0x242630, 0x343640, 0xa6a3a4],
+    silver: [0xa5afbb, 0x687380, 0x85919e, 0xe1e4e9]
+  };
+  const capeColors = { red: 0xd22d46, blue: 0x2866e4, purple: 0x9050ce, teal: 0x14a998, pink: 0xe84e9f, gold: 0xe6ac24 };
+  const coatGroups = [0xd9923a, 0x7a4a1c, 0xc07f2c, 0xf3d9a8].map(color => {
+    const materials = new Set();
+    dog.traverse(part => {
+      if (part.isMesh && part.material.color.getHex() === color) materials.add(part.material);
+    });
+    return materials;
+  });
+
+  const capeColumns = 8;
+  const capeRows = 18;
+  const capeGeometry = new THREE.PlaneGeometry(1, 1, capeColumns, capeRows);
+  const capePositions = capeGeometry.getAttribute('position');
+  capePositions.setUsage(THREE.DynamicDrawUsage);
+  const cape = new THREE.Mesh(capeGeometry, mat(capeColors.red, { side: THREE.DoubleSide }));
+  cape.name = 'dog-cape';
+  cape.frustumCulled = false;
+  cape.visible = false;
+  dogBody.add(cape);
+
+  function animateCape(time, moving) {
+    if (!cape.visible) return;
+    const amplitude = moving ? 0.15 : 0.025;
+    for (let row = 0; row <= capeRows; row++) {
+      const length = row / capeRows;
+      for (let column = 0; column <= capeColumns; column++) {
+        const width = column / capeColumns - 0.5;
+        const ripple = Math.sin(time * (moving ? 11 : 3) - length * 8 + width * 3);
+        capePositions.setXYZ(
+          row * (capeColumns + 1) + column,
+          width * (0.48 + length * 0.68),
+          0.91 - length * (moving ? 0.20 : 0.64) + ripple * amplitude * length,
+          0.29 - length * (moving ? 1.95 : 1.45)
+        );
+      }
+    }
+    capePositions.needsUpdate = true;
+    capeGeometry.computeVertexNormals();
+  }
 
   // ---- Cat ----
   const cat = new THREE.Group();
@@ -105,17 +380,77 @@
   catBody.add(tailC);
   const eyes = new THREE.Group();
   [-1, 1].forEach(s => eyes.add(ball(0.06, 0xffe600, s * 0.12, 0.5, 1.0)));
+  const closedEyes = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const eyelid = ball(0.083, 0x3c354d, side * 0.12, 0.52, 1.006, 0.66, 0.15, 0.3);
+    eyelid.rotation.z = side * 0.12;
+    closedEyes.add(eyelid);
+    eyes.add(ball(0.04, 0x302138, side * 0.12, 0.5, 1.048, 0.45, 1, 0.35));
+    catBody.add(ball(0.085, 0xe0d7e2, side * 0.057, 0.415, 1.013, 1, 0.7, 0.55));
+    const innerEar = new THREE.Mesh(new THREE.ConeGeometry(0.057, 0.156, 4), mat(0xe1a4b2));
+    innerEar.position.set(side * 0.17, 0.737, 0.792);
+    catBody.add(innerEar);
+  }
+  catBody.add(closedEyes, ball(0.042, 0xcf869e, 0, 0.462, 1.066, 1, 0.65, 0.6));
+  for (const z of [-0.38, -0.13, 0.12]) {
+    const stripe = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 6, 24, Math.PI * 0.83), mat(0x6b6980));
+    const taper = Math.sqrt(1 - (z / 0.7) ** 2);
+    stripe.scale.set(0.49 * taper, 0.35 * taper, 0.72);
+    stripe.rotation.z = Math.PI * 0.085;
+    stripe.position.set(0, 0.35, z);
+    catBody.add(stripe);
+  }
   eyes.visible = false; catBody.add(eyes);
   scene.add(cat);
+  const catShadow = contactShadow(2.05, 2.4);
+  const sleepCanvas = document.createElement('canvas');
+  sleepCanvas.width = sleepCanvas.height = 96;
+  const sleepInk = sleepCanvas.getContext('2d');
+  sleepInk.font = 'bold 70px sans-serif';
+  sleepInk.textAlign = 'center';
+  sleepInk.textBaseline = 'middle';
+  sleepInk.lineJoin = 'round';
+  sleepInk.strokeStyle = '#24324e';
+  sleepInk.lineWidth = 10;
+  sleepInk.strokeText('Z', 48, 49);
+  sleepInk.fillStyle = '#e2f8ff';
+  sleepInk.fillText('Z', 48, 49);
+  const sleepTexture = new THREE.CanvasTexture(sleepCanvas);
+  const sleepLetters = new THREE.Group();
+  const sleepSprites = Array.from({ length: 3 }, () => {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sleepTexture, depthWrite: false }));
+    sleepLetters.add(sprite);
+    return sprite;
+  });
+  scene.add(sleepLetters);
+  const wakeRing = new THREE.Mesh(
+    new THREE.RingGeometry(WAKE - 0.045, WAKE + 0.045, 64),
+    new THREE.MeshBasicMaterial({ color: 0xffe38a, transparent: true, opacity: 0.9, side: THREE.DoubleSide })
+  );
+  const wakeFill = new THREE.Mesh(
+    new THREE.CircleGeometry(WAKE, 64),
+    new THREE.MeshBasicMaterial({ color: 0xffce6d, transparent: true, opacity: 0.16, depthWrite: false })
+  );
+  wakeFill.rotation.x = -Math.PI / 2;
+  scene.add(wakeFill);
+  wakeRing.rotation.x = -Math.PI / 2;
+  wakeRing.position.y = 0.02;
+  scene.add(wakeRing);
 
   // ---- Bones ----
-  const boneMat = new THREE.MeshStandardMaterial({ color: 0xffc400, metalness: 0.6, roughness: 0.3, emissive: 0x553a00 });
-  function makeBone() {
+  const pickupHalo = new THREE.Mesh(
+    new THREE.RingGeometry(0.64, 0.71, 36),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })
+  );
+  pickupHalo.rotation.x = -Math.PI / 2;
+  scene.add(pickupHalo);
+  const boneMat = new THREE.MeshStandardMaterial({ color: 0xffc400, metalness: 0.18, roughness: 0.36, emissive: 0x8f5100, emissiveIntensity: 0.65 });
+  function makeBone(material = boneMat) {
     const g = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 10), boneMat);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.7, 10), material);
     shaft.rotation.z = Math.PI / 2; g.add(shaft);
     [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(p => {
-      const k = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), boneMat);
+      const k = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), material);
       k.position.set(p[0] * 0.38, 0, p[1] * 0.1); g.add(k);
     });
     g.position.y = 0.5; scene.add(g); return g;
@@ -123,10 +458,163 @@
   const bones = [];
   for (let i = 0; i < BONES; i++) bones.push(makeBone());
 
+  const powers = [
+    { id: 'ghost', label: 'Invisible', color: 0x64e9ff, duration: 5, remaining: 0 },
+    { id: 'double', label: 'Double points', color: 0xff73dc, duration: 8, remaining: 0 },
+    { id: 'magnet', label: 'Magnet', color: 0x9b5eff, duration: 5, remaining: 0 }
+  ];
+  for (const power of powers) {
+    power.bone = makeBone(new THREE.MeshStandardMaterial({
+      color: power.color, emissive: power.color, emissiveIntensity: 0.45
+    }));
+    power.bone.scale.setScalar(1.3);
+  }
+  const [ghost, doublePoints, magnet] = powers;
+  const MAGNET_PULL_SPEED = 9;
+  const magnetPulse = new THREE.Mesh(
+    new THREE.RingGeometry(0.91, 1, 40),
+    new THREE.MeshBasicMaterial({
+      color: 0xd8b4ff, transparent: true, depthWrite: false, side: THREE.DoubleSide
+    })
+  );
+  magnetPulse.rotation.x = -Math.PI / 2;
+  magnetPulse.visible = false;
+  scene.add(magnetPulse);
+  const dogMaterials = new Set();
+  dog.traverse(part => { if (part.isMesh) dogMaterials.add(part.material); });
+
+  const boneShadows = bones.map(() => contactShadow(1.35, 1.15));
+
   // ---- State ----
   let state = 'ready', score = 0, timeLeft = ROUND, chaseT = 0, target = null, last = performance.now();
+  let best = 0;
+  let bonesCollected = 0;
+  let activePickup = null;
+  let pickupTime = 0;
+  let nextPickup = 0;
+  let recovering = false;
+  try { best = Number(localStorage.getItem('excited-dog-best')) || 0; } catch {}
   const keys = new Set();
   const $ = id => document.getElementById(id);
+
+  $('best').textContent = 'Best: ' + best;
+
+  const previewScene = new THREE.Scene();
+  previewScene.background = new THREE.Color(0x294a32);
+  previewScene.add(new THREE.AmbientLight(0xffffff, 0.85), sun.clone());
+  const previewCamera = new THREE.OrthographicCamera(-1.9, 1.9, 1.41, -1.41, 0.1, 30);
+  previewCamera.position.set(3, 2.4, 4);
+  previewCamera.lookAt(0, 0.55, 0);
+  const previewDog = dog.clone();
+  const previewCape = previewDog.getObjectByName('dog-cape');
+  previewScene.add(previewDog);
+
+  let previewRenderer;
+  try {
+    previewRenderer = new THREE.WebGLRenderer({ antialias: true });
+    previewRenderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    previewRenderer.setSize(140, 104);
+    $('dog-preview').append(previewRenderer.domElement);
+  } catch {}
+
+  const coatSelect = $('coat');
+  const capeSelect = $('cape');
+  try {
+    const saved = JSON.parse(localStorage.getItem('excited-dog-look') || '{}');
+    if (Object.hasOwn(coatColors, saved.coat)) coatSelect.value = saved.coat;
+    if (Object.hasOwn(capeColors, saved.cape)) capeSelect.value = saved.cape;
+  } catch {}
+
+  function applyDogLook() {
+    const palette = coatColors[coatSelect.value];
+    coatGroups.forEach((materials, index) => {
+      for (const material of materials) material.color.setHex(palette[index]);
+    });
+    const capeColor = capeColors[capeSelect.value];
+    cape.visible = previewCape.visible = capeColor !== undefined;
+    if (cape.visible) cape.material.color.setHex(capeColor);
+    try {
+      localStorage.setItem('excited-dog-look', JSON.stringify({ coat: coatSelect.value, cape: capeSelect.value }));
+    } catch {}
+  }
+
+  coatSelect.addEventListener('change', applyDogLook);
+  capeSelect.addEventListener('change', applyDogLook);
+  applyDogLook();
+
+  function showStatus(message) {
+    $('status').textContent = message;
+    $('status').hidden = !message;
+  }
+
+  function updatePowerDisplay() {
+    for (const power of powers) {
+      const badge = $(power.id);
+      badge.hidden = power.remaining <= 0;
+      const label = power.label + ' · ' + Math.ceil(power.remaining) + 's';
+      if (!badge.hidden && badge.textContent !== label) badge.textContent = label;
+    }
+    for (const material of dogMaterials) {
+      material.transparent = ghost.remaining > 0;
+      material.opacity = ghost.remaining > 0 ? 0.28 : 1;
+      material.depthWrite = ghost.remaining <= 0;
+    }
+  }
+
+  function schedulePickup() {
+    if (activePickup) activePickup.bone.visible = false;
+    activePickup = null;
+    nextPickup = 6 + Math.random() * 5;
+  }
+
+  function dogDistance(position) {
+    return Math.hypot(position.x - dog.position.x, position.z - dog.position.z);
+  }
+
+  function spawnPickup() {
+    const power = powers[Math.floor(Math.random() * powers.length)];
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const x = (Math.random() * 2 - 1) * HX;
+      const z = (Math.random() * 2 - 1) * HZ;
+      if (Math.hypot(x - CAT_POS.x, z - CAT_POS.z) < WAKE + 0.5) continue;
+      if (dogDistance({ x, z }) < 2) continue;
+      if (bones.some(bone => Math.hypot(x - bone.position.x, z - bone.position.z) < 1.5)) continue;
+      power.bone.position.set(x, 0.7, z);
+      power.bone.visible = true;
+      activePickup = power;
+      pickupTime = 7;
+      return;
+    }
+    nextPickup = 1;
+  }
+
+  function updatePowers(dt, time) {
+    for (const power of powers) power.remaining = Math.max(0, power.remaining - dt);
+    if (!activePickup) {
+      nextPickup -= dt;
+      if (nextPickup <= 0) spawnPickup();
+    }
+    if (activePickup) {
+      pickupTime -= dt;
+      const { bone } = activePickup;
+      bone.rotation.y = time * 3;
+      bone.position.y = 0.7 + Math.sin(time * 5) * 0.12;
+      if (pickupTime <= 0) {
+        schedulePickup();
+      } else if (dogDistance(bone.position) < PICK + 0.15) {
+        activePickup.remaining = activePickup.duration;
+        schedulePickup();
+      }
+    }
+    updatePowerDisplay();
+  }
+
+  function returnCatToSleep() {
+    state = 'play';
+    cat.position.copy(CAT_POS);
+    catBody.position.y = 0;
+    eyes.visible = false;
+  }
 
   function placeBone(i) {
     for (let tries = 0; tries < 80; tries++) {
@@ -141,12 +629,34 @@
       if (Math.hypot(x - CAT_POS.x, z - CAT_POS.z) < WAKE + 0.4) continue;
       if (Math.hypot(x - dog.position.x, z - dog.position.z) < 2) continue;
       if (bones.some((b, j) => j !== i && b.visible && Math.hypot(x - b.position.x, z - b.position.z) < 1.5)) continue;
+      if (activePickup && Math.hypot(x - activePickup.bone.position.x, z - activePickup.bone.position.z) < 1.5) continue;
       bones[i].position.set(x, 0.5, z); bones[i].visible = true; return;
     }
     bones[i].position.set(-HX + 1, 0.5, -HZ + 1); bones[i].visible = true;
   }
 
-  // Every 15 bones the sleeping cat moves to a new spot, away from the dog
+  function collectBones(pullSeconds = 0) {
+    bones.forEach((bone, index) => {
+      if (!bone.visible) return;
+      const dx = dog.position.x - bone.position.x;
+      const dz = dog.position.z - bone.position.z;
+      const distance = Math.hypot(dx, dz);
+      const step = Math.min(distance, MAGNET_PULL_SPEED * pullSeconds);
+      if (step > 0) {
+        bone.position.x += dx / distance * step;
+        bone.position.z += dz / distance * step;
+      }
+      if (distance - step >= PICK) return;
+      bonesCollected++;
+      score += doublePoints.remaining > 0 ? 2 : 1;
+      $('score').textContent = 'Points: ' + score;
+      placeBone(index);
+      // During a chase the cat must keep following the dog.
+      if (bonesCollected % 15 === 0 && state === 'play') moveCat();
+    });
+  }
+
+  // Every 15 bones the sleeping cat moves to a new spot, away from the dog.
   function moveCat() {
     for (let tries = 0; tries < 80; tries++) {
       const x = (Math.random() * 2 - 1) * 7, z = (Math.random() * 2 - 1) * 3.5;
@@ -162,21 +672,52 @@
     }
   }
 
+  function updateRoundTimer() {
+    const seconds = Math.ceil(timeLeft);
+    const minutes = Math.floor(seconds / 60);
+    const remainder = String(seconds % 60).padStart(2, '0');
+    const label = 'Time: ' + minutes + ':' + remainder;
+    if ($('time').textContent !== label) $('time').textContent = label;
+  }
+
   function reset() {
     score = 0; timeLeft = ROUND; chaseT = 0; target = null;
+    recovering = false;
+    bonesCollected = 0;
+    schedulePickup();
+    for (const power of powers) {
+      power.remaining = 0;
+      power.bone.visible = false;
+    }
+    updatePowerDisplay();
+    keys.clear();
+    showStatus('');
+    wakeRing.visible = true;
     dog.position.set(-6, 0, 1); dog.rotation.y = Math.PI / 2;
     CAT_POS.set(4, 0, -0.5);
     cat.position.copy(CAT_POS); cat.rotation.y = Math.PI * 0.9;
     catBody.scale.set(1, 1, 1); catBody.position.y = 0; eyes.visible = false;
     bones.forEach((b, i) => { b.visible = false; });
     bones.forEach((b, i) => placeBone(i));
-    $('score').textContent = 'Bones: 0'; $('time').textContent = 'Time: ' + ROUND;
+    $('score').textContent = 'Points: 0';
+    updateRoundTimer();
   }
 
   function endGame(reason) {
     state = 'over';
-    $('title').textContent = 'Game over';
-    $('sub').innerHTML = reason + '<br><b>Bones collected: ' + score + '</b>';
+    schedulePickup();
+    for (const power of powers) power.remaining = 0;
+    updatePowerDisplay();
+    $('power-help').hidden = true;
+    showStatus('');
+    const newBest = score > best;
+    if (newBest) {
+      best = score;
+      $('best').textContent = 'Best: ' + best;
+      try { localStorage.setItem('excited-dog-best', String(best)); } catch {}
+    }
+    $('title').textContent = reason;
+    $('sub').textContent = 'Points: ' + score + (newBest ? ' · New best!' : ' · Best: ' + best);
     $('go').textContent = 'Play again';
     $('msg').classList.remove('hidden');
   }
@@ -196,9 +737,10 @@
   renderer.domElement.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); });
   renderer.domElement.addEventListener('pointerdown', aim);
   addEventListener('keydown', e => {
-    if (e.key.startsWith('Arrow')) { keys.add(e.key); e.preventDefault(); }
+    if ((state === 'play' || state === 'chase') && e.key.startsWith('Arrow')) { keys.add(e.key); e.preventDefault(); }
   });
   addEventListener('keyup', e => keys.delete(e.key));
+  addEventListener('blur', () => keys.clear());
 
   // ---- Loop ----
   function moveDog(dt) {
@@ -229,36 +771,116 @@
     bones.forEach((b, i) => { b.rotation.y = t * 2 + i; b.position.y = 0.5 + Math.sin(t * 3 + i) * 0.08; });
     if (state !== 'chase') catBody.scale.y = 1 + Math.sin(t * 2) * 0.04;
 
-    if (state === 'play') {
-      const moving = moveDog(dt);
-      dogBody.position.y = moving ? Math.abs(Math.sin(t * 16)) * 0.15 : Math.abs(Math.sin(t * 8)) * 0.05;
+    let moving = false;
+    if (state === 'play' || state === 'chase') {
+      moving = moveDog(dt);
+      dogBody.position.y = moving ? Math.abs(Math.sin(t * 16)) * 0.15 : 0;
 
-      bones.forEach((b, i) => {
-        if (b.visible && Math.hypot(b.position.x - dog.position.x, b.position.z - dog.position.z) < PICK) {
-          score++; $('score').textContent = 'Bones: ' + score; placeBone(i);
-          if (score % 15 === 0) moveCat();
-        }
-      });
+      timeLeft = Math.max(0, timeLeft - dt);
+      updateRoundTimer();
 
-      timeLeft -= dt;
-      $('time').textContent = 'Time: ' + Math.max(0, Math.ceil(timeLeft));
-
-      if (Math.hypot(dog.position.x - cat.position.x, dog.position.z - cat.position.z) < WAKE) {
-        state = 'chase'; chaseT = 0;
-        eyes.visible = true; catBody.scale.set(1, 1.5, 1);
-      } else if (timeLeft <= 0) {
+      // Use only the part of the frame covered by the effect when it expires.
+      const pullSeconds = Math.min(dt, magnet.remaining);
+      if (timeLeft === 0) {
         endGame("Time's up!");
+      } else {
+        updatePowers(dt, t);
+        if (state === 'chase' && ghost.remaining > 0) {
+          returnCatToSleep();
+          showStatus('');
+        }
       }
-    } else if (state === 'chase') {
-      chaseT += dt;
-      const dx = dog.position.x - cat.position.x, dz = dog.position.z - cat.position.z, d = Math.hypot(dx, dz);
-      cat.rotation.y = Math.atan2(dx, dz);
-      if (d > 0.5) { cat.position.x += dx / d * 9 * dt; cat.position.z += dz / d * 9 * dt; }
-      catBody.position.y = Math.abs(Math.sin(t * 18)) * 0.2;
-      if (chaseT > 1) endGame('The cat woke up and is chasing you!');
+
+      if (state === 'play') {
+        const distance = Math.hypot(dog.position.x - CAT_POS.x, dog.position.z - CAT_POS.z);
+        if (recovering && distance >= WAKE) {
+          recovering = false;
+          showStatus('');
+        }
+        if (!recovering && ghost.remaining <= 0 && distance < WAKE) {
+          state = 'chase';
+          chaseT = 0;
+          eyes.visible = true;
+          catBody.scale.y = 1.5;
+          showStatus('The cat is awake! Keep moving!');
+        } else {
+          collectBones(pullSeconds);
+        }
+      } else if (state === 'chase') {
+        if (pullSeconds > 0) collectBones(pullSeconds);
+        chaseT += dt;
+        const dx = dog.position.x - cat.position.x;
+        const dz = dog.position.z - cat.position.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance < 0.65) {
+          endGame('The cat caught you!');
+        } else if (chaseT >= 3) {
+          returnCatToSleep();
+          recovering = Math.hypot(dog.position.x - CAT_POS.x, dog.position.z - CAT_POS.z) < WAKE;
+          showStatus(recovering ? 'Step outside the ring to reset it.' : '');
+        } else {
+          const step = Math.min(distance, (5.4 + Math.min(bonesCollected / 50, 1.2)) * dt);
+          cat.rotation.y = Math.atan2(dx, dz);
+          cat.position.x += dx / distance * step;
+          cat.position.z += dz / distance * step;
+          catBody.position.y = Math.abs(Math.sin(t * 18)) * 0.2;
+        }
+      }
     }
 
+    closedEyes.visible = !eyes.visible;
+    sleepLetters.visible = !eyes.visible;
+    if (sleepLetters.visible) {
+      sleepLetters.position.copy(cat.position);
+      sleepSprites.forEach((sprite, index) => {
+        const progress = (t / 2.4 + index / sleepSprites.length) % 1;
+        sprite.position.set(0.6 + progress * 1.15, 0.88 + progress * 1.42, -0.08);
+        sprite.scale.setScalar(0.38 + progress * 0.38);
+        sprite.material.opacity = Math.min(1, progress * 8, (1 - progress) * 4);
+      });
+    }
+
+    wakeRing.visible = state !== 'chase' && !eyes.visible;
+    wakeRing.position.x = CAT_POS.x;
+    wakeRing.position.z = CAT_POS.z;
+    wakeRing.material.opacity = recovering || ghost.remaining > 0 ? 0.35 : 0.9;
+
+    wakeFill.visible = wakeRing.visible;
+    wakeFill.position.set(CAT_POS.x, 0.006, CAT_POS.z);
+    wakeFill.material.opacity = recovering || ghost.remaining > 0 ? 0.06 : 0.14 + 0.025 * Math.sin(t * 3);
+
+    const customizing = state === 'ready' || state === 'over';
+    animateCape(t, moving || customizing);
+    dogShadow.position.set(dog.position.x, 0.012, dog.position.z);
+    dogShadow.rotation.z = -dog.rotation.y;
+    dogShadow.material.opacity = ghost.remaining > 0 ? 0.2 : 1;
+    catShadow.position.set(cat.position.x, 0.012, cat.position.z);
+    catShadow.rotation.z = -cat.rotation.y;
+    bones.forEach((bone, index) => {
+      boneShadows[index].position.set(bone.position.x, 0.013, bone.position.z);
+      boneShadows[index].visible = bone.visible;
+    });
+
+    magnetPulse.visible = magnet.remaining > 0;
+    if (magnetPulse.visible) {
+      const wave = (t * 1.6) % 1;
+      magnetPulse.position.set(dog.position.x, 0.024, dog.position.z);
+      magnetPulse.scale.setScalar(0.75 + wave * 1.55);
+      magnetPulse.material.opacity = 0.78 * (1 - wave);
+    }
+
+    pickupHalo.visible = Boolean(activePickup);
+    if (activePickup) {
+      pickupHalo.position.set(activePickup.bone.position.x, 0.023, activePickup.bone.position.z);
+      pickupHalo.material.color.setHex(activePickup.color);
+      pickupHalo.material.opacity = 0.66 + 0.24 * Math.sin(t * 6);
+    }
     renderer.render(scene, camera);
+    if (customizing && previewRenderer) {
+      previewDog.rotation.y = -0.95 + Math.sin(t * 0.8) * 0.22;
+      previewDog.children[0].position.y = Math.abs(Math.sin(t * 9)) * 0.05;
+      previewRenderer.render(previewScene, previewCamera);
+    }
   }
 
   reset();
