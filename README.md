@@ -1,23 +1,22 @@
 # Excited Dog
 
-A one-minute browser game built with three.js. You are an excited dog collecting golden bones while avoiding a sleeping cat.
+Collect golden bones while avoiding a sleeping cat in this two-minute browser game built with three.js.
 
 ## Play
 
-Double-click `index.html`. It needs an internet connection because three.js loads from a CDN.
+[Play Excited Dog](https://collingvn.github.io/ExcitedDog/)
 
-## How it works
-
-- Collect golden bones by touching them. Each bone is 1 point.
-- A cat sleeps on the field. Get too close and it wakes up and chases you, and the round is lost.
-- One bone always sits just outside the cat's wake zone. Grab it and risk it, or skip it.
-- Every 15 bones, the cat moves to a new spot.
-- A round lasts 60 seconds. When time runs out, the game ends and shows your bones.
+You can also open `index.html` locally. It needs an internet connection to load three.js.
 
 ## Controls
 
-Mouse or trackpad (the dog follows the pointer), arrow keys, or a tap on a touch screen.
+- **Desktop:** Move with the mouse, trackpad, or arrow keys.
+- **Mobile:** Drag the bottom-left joystick to steer and release it to stop, or tap where you want the dog to go.
 
-## Files
+## How it works
 
-- `index.html` - the whole game in one file
+- Collect golden bones to score points.
+- Stay outside the cat’s ring to keep it asleep. If it wakes up, keep moving until it gives up.
+- The sleeping cat moves after every 15 bones collected.
+- Blue bones grant invisibility, pink bones double points, and purple bones attract nearby bones.
+- The round ends when two minutes are up or the cat catches you.
