@@ -16,6 +16,33 @@
   #hud { gap: 8px; font-size: clamp(14px, 3vw, 23px); }
   #hud span { background: #18361ff0; padding: 8px 12px; border-radius: 12px; }
   #status { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: #18361ff0; color: #fffbe8; padding: 8px 14px; border-radius: 12px; white-space: nowrap; pointer-events: none; }
+  #joystick {
+    position: fixed;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    width: clamp(76px, 23vw, 106px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border: 2px solid #fff0aa99;
+    border-radius: 50%;
+    background: #153b2ac9;
+    box-shadow: 0 4px 12px #102e2466;
+    touch-action: none;
+  }
+  #joystick[hidden] { display: none; }
+  #joystick-thumb {
+    width: 44%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(#ffe28a, #ffbe43);
+    box-shadow: 0 2px 5px #102e2488;
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    #status { bottom: calc(clamp(76px, 23vw, 106px) + 24px + env(safe-area-inset-bottom, 0px)); }
+  }
   #powers { position: fixed; top: calc(66px + env(safe-area-inset-top, 0px)); left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding-inline: 8px; pointer-events: none; }
   #powers span { background: #18361f; padding: 6px 10px; border-radius: 12px; font-weight: bold; }
   #ghost { color: #aaf4ff; }
@@ -69,9 +96,10 @@
 <div id="hud"><span id="score">Points: 0</span><span id="best">Best: 0</span><span id="time">Time: 2:00</span></div>
 <div id="powers"><span id="ghost" hidden></span><span id="double" hidden></span><span id="magnet" hidden></span></div>
 <div id="status" role="status" hidden></div>
+<div id="joystick" role="group" aria-label="Steer the dog" hidden><span id="joystick-thumb" aria-hidden="true"></span></div>
 <div id="msg">
   <h1 id="title">Excited Dog</h1>
-  <p id="sub">Collect golden bones. Stay outside the ring to keep the cat asleep. If it wakes, keep moving until it gives up. Move with the mouse, arrow keys, or a tap.</p>
+  <p id="sub">Collect golden bones. Stay outside the ring to keep the cat asleep. If it wakes, keep moving until it gives up. <span id="controls-help">Move with the mouse, arrow keys, or a tap.</span></p>
   <p id="power-help">Blue bone: invisibility · Pink bone: double points · Purple bone: magnet</p>
   <div id="customizer" role="group" aria-label="Customize your dog">
     <div id="dog-preview" aria-hidden="true"></div>
@@ -705,6 +733,7 @@
 
   function endGame(reason) {
     state = 'over';
+    syncJoystick();
     schedulePickup();
     for (const power of powers) power.remaining = 0;
     updatePowerDisplay();
@@ -722,13 +751,73 @@
     $('msg').classList.remove('hidden');
   }
 
-  function start() { reset(); state = 'play'; $('msg').classList.add('hidden'); }
+  function start() {
+    reset();
+    state = 'play';
+    $('msg').classList.add('hidden');
+    syncJoystick();
+  }
   $('go').addEventListener('click', start);
   $('go').addEventListener('pointerdown', e => e.stopPropagation());
 
   // ---- Input ----
+  const mobileControls = matchMedia('(pointer: coarse)');
+  const joystick = $('joystick'), joystickThumb = $('joystick-thumb');
+  let joystickPointer = null, joystickX = 0, joystickZ = 0;
+
+  function resetJoystick() {
+    const pointer = joystickPointer;
+    joystickPointer = null;
+    joystickX = 0;
+    joystickZ = 0;
+    joystickThumb.style.transform = '';
+    if (pointer !== null && joystick.hasPointerCapture(pointer)) {
+      joystick.releasePointerCapture(pointer);
+    }
+  }
+
+  function syncJoystick() {
+    joystick.hidden = !mobileControls.matches || (state !== 'play' && state !== 'chase');
+    if (joystick.hidden) resetJoystick();
+    const help = $('controls-help');
+    if (help) {
+      help.textContent = mobileControls.matches
+        ? 'Drag the joystick to steer, or tap where you want to go.'
+        : 'Move with the mouse, arrow keys, or a tap.';
+    }
+  }
+
+  function steerJoystick(event) {
+    if (event.pointerId !== joystickPointer) return;
+    const bounds = joystick.getBoundingClientRect();
+    const radius = bounds.width * 0.26;
+    const x = event.clientX - (bounds.left + bounds.width / 2);
+    const z = event.clientY - (bounds.top + bounds.height / 2);
+    const scale = Math.max(radius, Math.hypot(x, z));
+    joystickX = x / scale;
+    joystickZ = z / scale;
+    joystickThumb.style.transform = `translate(${joystickX * radius}px, ${joystickZ * radius}px)`;
+  }
+
+  joystick.addEventListener('pointerdown', event => {
+    if (joystick.hidden || joystickPointer !== null || event.pointerType !== 'touch') return;
+    joystickPointer = event.pointerId;
+    joystick.setPointerCapture(joystickPointer);
+    target = null;
+    steerJoystick(event);
+  });
+  joystick.addEventListener('pointermove', steerJoystick);
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    joystick.addEventListener(type, event => {
+      if (event.pointerId === joystickPointer) resetJoystick();
+    });
+  }
+  mobileControls.addEventListener('change', syncJoystick);
+  syncJoystick();
+
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   function aim(e) {
+    if (joystickPointer !== null) return;
     ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
     if (ray.ray.intersectPlane(plane, hit)) {
       target = { x: Math.max(-HX, Math.min(HX, hit.x)), z: Math.max(-HZ, Math.min(HZ, hit.z)) };
@@ -740,14 +829,21 @@
     if ((state === 'play' || state === 'chase') && e.key.startsWith('Arrow')) { keys.add(e.key); e.preventDefault(); }
   });
   addEventListener('keyup', e => keys.delete(e.key));
-  addEventListener('blur', () => keys.clear());
+  addEventListener('blur', () => {
+    keys.clear();
+    resetJoystick();
+  });
 
   // ---- Loop ----
   function moveDog(dt) {
     let dx = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
     let dz = (keys.has('ArrowDown') ? 1 : 0) - (keys.has('ArrowUp') ? 1 : 0);
     let step = SPEED * dt;
-    if (dx || dz) {
+    if (joystickPointer !== null) {
+      dx = joystickX;
+      dz = joystickZ;
+      if (Math.hypot(dx, dz) < 0.12) step = 0;
+    } else if (dx || dz) {
       target = null; const l = Math.hypot(dx, dz); dx /= l; dz /= l;
     } else if (target) {
       const tx = target.x - dog.position.x, tz = target.z - dog.position.z, d = Math.hypot(tx, tz);
